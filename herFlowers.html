@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For you</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4eef5; --glow:#fbe1ea; --ink:#3b2233; --muted:#80606f;
+  --stem:#3d7448; --leaf:#5b9659; --ribbon:#e9799c; --ribbon-dark:#c9587d;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1c1320; --glow:#3a1d33; --ink:#f7e8ef; --muted:#c7a9b9;
+    --stem:#5d9a66; --leaf:#77b170; --ribbon:#e9799c; --ribbon-dark:#b94b70;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1c1320; --glow:#3a1d33; --ink:#f7e8ef; --muted:#c7a9b9;
+  --stem:#5d9a66; --leaf:#77b170; --ribbon:#e9799c; --ribbon-dark:#b94b70;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0;min-height:100%;
+  background-color:var(--bg);
+  background-image:radial-gradient(120% 70% at 50% 35%, var(--glow), var(--bg) 70%);
+  color:var(--ink);
+  font-family:"Instrument Serif", Georgia, "Times New Roman", serif;
+  display:flex;align-items:center;justify-content:center;
+  overflow-x:hidden;
+}
+main{position:relative;z-index:1;width:min(100%,440px);padding:24px 20px 32px;text-align:center}
+svg{display:block;width:100%;height:auto;max-height:66svh;margin:0 auto;overflow:visible}
+
+.stem{fill:none;stroke:var(--stem);stroke-width:3.2;stroke-linecap:round}
+.leaf{fill:var(--leaf);transform-box:fill-box;transform-origin:0% 50%}
+.head{transform-box:fill-box;transform-origin:center}
+.ribbon{opacity:1}
+#sway{transform-box:view-box;transform-origin:200px 455px}
+#sway.sway{animation:sway 7s ease-in-out infinite}
+
+.anim .stem{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1.3s cubic-bezier(.4,0,.2,1) var(--d) forwards}
+.anim .leaf{animation:grow .9s cubic-bezier(.34,1.3,.5,1) var(--d) both}
+.anim .ribbon{animation:fade .8s ease-out 1.3s both}
+.anim .head{animation:bloom 1.2s cubic-bezier(.34,1.35,.5,1) var(--d) both}
+
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes grow{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes bloom{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
+@keyframes sway{0%,100%{transform:rotate(-1.1deg)}50%{transform:rotate(1.1deg)}}
+
+.note{opacity:0;transform:translateY(8px);transition:opacity 1.2s ease, transform 1.2s ease}
+.note.show{opacity:1;transform:none}
+h1{font-weight:400;font-style:italic;font-size:clamp(2rem,8.5vw,2.7rem);line-height:1.1;margin:.35em 0 .15em}
+p{margin:0;font-size:1.3rem;color:var(--muted)}
+button{
+  margin-top:22px;background:none;border:1px solid var(--muted);color:var(--muted);
+  font:inherit;font-size:1.05rem;padding:.5em 1.25em;border-radius:999px;cursor:pointer;
+}
+button:hover{color:var(--ink);border-color:var(--ink)}
+button:focus-visible{outline:2px solid var(--ribbon);outline-offset:3px}
+
+.player{margin:20px auto 0;width:100%;max-width:360px;min-height:80px}
+.player iframe{display:block;border:0;border-radius:12px;width:100%;height:80px}
+
+.intro{
+  position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:6px;text-align:center;
+  background-color:var(--bg);
+  background-image:radial-gradient(120% 70% at 50% 40%, var(--glow), var(--bg) 70%);
+  transition:opacity .7s ease, visibility .7s;
+}
+.intro.gone{opacity:0;visibility:hidden}
+.intro-line{font-style:italic;font-size:clamp(1.8rem,7vw,2.4rem);color:var(--ink)}
+.intro button{margin-top:14px;font-size:1.15rem;padding:.6em 1.6em;color:var(--ink);border-color:var(--ink)}
+
+#petals{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.petal{
+  position:absolute;top:-24px;width:11px;height:14px;border-radius:70% 0 70% 0;
+  box-shadow:0 0 0 1px rgba(150,80,110,.2);opacity:0;
+  animation:fall var(--dur) linear var(--delay) infinite;
+}
+@keyframes fall{
+  0%{transform:translate(0,0) rotate(0);opacity:0}
+  10%{opacity:.85}
+  90%{opacity:.85}
+  100%{transform:translate(var(--drift),110vh) rotate(540deg);opacity:0}
+}
+@media (prefers-reduced-motion: reduce){
+  #petals{display:none}
+}
+</style>
+</head>
+<body>
+<div id="petals" aria-hidden="true"></div>
+<main>
+  <svg id="bouquet" viewBox="40 40 320 430" role="img" aria-label="A bouquet of pink, red and white daisies and dahlias"></svg>
+  <div class="note" id="note">
+    <h1>Was thinking about you.</h1>
+    <p>Hope your weekend’s good.</p>
+    <div class="player"><div id="spotify"></div></div>
+    <button id="replay" type="button">Watch it bloom again</button>
+  </div>
+</main>
+
+<div class="intro" id="intro">
+  <p class="intro-line">Something for you</p>
+  <button id="open" type="button">Tap to open</button>
+</div>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('bouquet');
+const note = document.getElementById('note');
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const BASE = {x:200, y:455};
+
+const DAHLIA = {
+  red:   {layers:['#d2334a','#b4253c','#8f1a2f','#6c1224'], center:'#4f0c1a', edge:'rgba(60,0,15,.25)'},
+  pink:  {layers:['#f6b3c8','#ee8eab','#de6890','#c44d77'], center:'#a73a62', edge:'rgba(150,40,80,.22)'},
+  white: {layers:['#ffffff','#f8f0f2','#efe0e5','#e5d1d8'], center:'#e8cf7a', edge:'rgba(120,80,100,.25)'}
+};
+const DAISY = {
+  white: {petal:'#ffffff', edge:'rgba(120,80,100,.28)'},
+  pink:  {petal:'#f6aec4', edge:'rgba(160,60,100,.25)'}
+};
+
+const flowers = [
+  {t:'dahlia', x:204, y:92,  r:34, c:'pink'},
+  {t:'daisy',  x:262, y:118, r:27, c:'pink'},
+  {t:'daisy',  x:146, y:128, r:29, c:'white'},
+  {t:'daisy',  x:88,  y:170, r:24, c:'white'},
+  {t:'daisy',  x:318, y:168, r:25, c:'white'},
+  {t:'dahlia', x:200, y:172, r:50, c:'red'},
+  {t:'dahlia', x:276, y:214, r:42, c:'white'},
+  {t:'dahlia', x:126, y:218, r:41, c:'pink'},
+  {t:'daisy',  x:84,  y:262, r:20, c:'white'},
+  {t:'daisy',  x:318, y:262, r:20, c:'pink'},
+  {t:'daisy',  x:204, y:258, r:23, c:'pink'}
+].sort((a,b) => a.y - b.y);
+
+const leaves = [
+  {x:194, y:374, rot:200, s:1.15, d:1.0},
+  {x:206, y:368, rot:-20, s:1.1,  d:1.1},
+  {x:196, y:338, rot:218, s:.9,   d:1.2},
+  {x:205, y:332, rot:-38, s:.9,   d:1.3}
+];
+
+function el(tag, attrs = {}){
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  return n;
+}
+
+function petalPath(L, w){
+  return `M0 0C${w} ${-L*.35} ${w*.62} ${-L*.86} 0 ${-L}C${-w*.62} ${-L*.86} ${-w} ${-L*.35} 0 0Z`;
+}
+
+function dahlia(f){
+  const g = el('g');
+  const pal = DAHLIA[f.c];
+  const counts = [16, 14, 11, 8];
+  pal.layers.forEach((col, i) => {
+    const L = f.r * (1 - i*0.2);
+    const w = f.r * 0.3 * (1 - i*0.12);
+    const n = counts[i];
+    const off = i * (180/n) + i*7;
+    for (let k = 0; k < n; k++){
+      g.appendChild(el('path', {
+        d: petalPath(L, w),
+        transform: `rotate(${k*360/n + off})`,
+        style: `fill:${col};stroke:${pal.edge};stroke-width:.8`
+      }));
+    }
+  });
+  g.appendChild(el('circle', {r: f.r*0.16, style:`fill:${pal.center}`}));
+  return g;
+}
+
+function daisy(f){
+  const g = el('g');
+  const pal = DAISY[f.c];
+  const n = 18;
+  for (let k = 0; k < n; k++){
+    g.appendChild(el('ellipse', {
+      cx:0, cy:-f.r*0.56, rx:f.r*0.13, ry:f.r*0.44,
+      transform:`rotate(${k*360/n})`,
+      style:`fill:${pal.petal};stroke:${pal.edge};stroke-width:.8`
+    }));
+  }
+  g.appendChild(el('circle', {r:f.r*0.27, style:'fill:#f1b42f;stroke:#d08f1c;stroke-width:1'}));
+  for (let k = 0; k < 7; k++){
+    const a = k * 2.4, rr = f.r * 0.13 * Math.sqrt((k+1)/7);
+    g.appendChild(el('circle', {cx:Math.cos(a)*rr, cy:Math.sin(a)*rr, r:f.r*0.03, style:'fill:#c9851a'}));
+  }
+  return g;
+}
+
+function ribbon(){
+  const g = el('g', {class:'ribbon'});
+  const dark = 'fill:var(--ribbon-dark)', light = 'fill:var(--ribbon)';
+  g.appendChild(el('path', {d:'M184 404 L166 442 L176 440 L180 450 L194 410Z', style:dark}));
+  g.appendChild(el('path', {d:'M216 404 L234 442 L224 440 L220 450 L206 410Z', style:dark}));
+  g.appendChild(el('path', {d:'M200 400 C182 382 158 384 162 398 C165 411 186 411 200 403Z', style:light}));
+  g.appendChild(el('path', {d:'M200 400 C218 382 242 384 238 398 C235 411 214 411 200 403Z', style:light}));
+  g.appendChild(el('rect', {x:186, y:394, width:28, height:14, rx:5, style:light}));
+  g.appendChild(el('circle', {cx:200, cy:401, r:6.5, style:dark}));
+  return g;
+}
+
+function build(animate){
+  svg.innerHTML = '';
+  svg.classList.toggle('anim', animate);
+  const sway = el('g', {id:'sway'});
+  const stems = el('g'), leafG = el('g'), heads = el('g');
+  sway.append(stems, leafG);
+  svg.appendChild(sway);
+
+  flowers.forEach((f, i) => {
+    const bx = BASE.x + (f.x - 200) * 0.07, by = BASE.y;
+    const cx = bx + (f.x - bx) * 0.2, cy = f.y + (by - f.y) * 0.5;
+    const s = el('path', {d:`M${bx} ${by}Q${cx} ${cy} ${f.x} ${f.y}`, class:'stem'});
+    stems.appendChild(s);
+    if (animate){
+      s.style.setProperty('--len', s.getTotalLength());
+      s.style.setProperty('--d', (i*0.05) + 's');
+    }
+  });
+
+  leaves.forEach(l => {
+    const wrap = el('g', {transform:`translate(${l.x} ${l.y}) rotate(${l.rot}) scale(${l.s})`});
+    const p = el('path', {d:'M0 0 C14 -11 34 -9 46 0 C34 9 14 11 0 0Z', class:'leaf'});
+    if (animate) p.style.setProperty('--d', l.d + 's');
+    wrap.appendChild(p);
+    leafG.appendChild(wrap);
+  });
+
+  sway.appendChild(ribbon());
+  sway.appendChild(heads);
+
+  flowers.forEach((f, i) => {
+    const outer = el('g', {transform:`translate(${f.x} ${f.y})`});
+    const head = f.t === 'dahlia' ? dahlia(f) : daisy(f);
+    head.setAttribute('class', 'head');
+    if (animate) head.style.setProperty('--d', (1.0 + i*0.12) + 's');
+    outer.appendChild(head);
+    heads.appendChild(outer);
+  });
+
+  return sway;
+}
+
+function startPetals(){
+  const layer = document.getElementById('petals');
+  layer.innerHTML = '';
+  const cols = ['#f6b3c8','#d2334a','#ffffff','#ee8eab','#ffffff','#f6b3c8'];
+  cols.forEach((c, i) => {
+    const s = document.createElement('span');
+    s.className = 'petal';
+    s.style.background = c;
+    s.style.left = (6 + i*16 + Math.random()*6) + '%';
+    s.style.setProperty('--dur', (11 + Math.random()*6) + 's');
+    s.style.setProperty('--delay', (i*1.7) + 's');
+    s.style.setProperty('--drift', ((Math.random()*2 - 1) * 60) + 'px');
+    layer.appendChild(s);
+  });
+}
+
+let timers = [];
+function play(){
+  timers.forEach(clearTimeout);
+  timers = [];
+  if (reduce){
+    build(false);
+    note.classList.add('show');
+    return;
+  }
+  note.classList.remove('show');
+  document.getElementById('petals').innerHTML = '';
+  const sway = build(true);
+  timers.push(setTimeout(() => note.classList.add('show'), 2800));
+  timers.push(setTimeout(() => sway.classList.add('sway'), 3000));
+  timers.push(setTimeout(startPetals, 3200));
+}
+
+document.getElementById('replay').addEventListener('click', play);
+
+// Song: "I Need Us" by Rob49 & Loe Shimmy, through Spotify's embed player
+const TRACK_ID = '0mfW9NGt7Q34IeD4twh5Mk';
+let controller = null, wantPlay = false;
+
+window.onSpotifyIframeApiReady = (IFrameAPI) => {
+  IFrameAPI.createController(
+    document.getElementById('spotify'),
+    {uri: 'spotify:track:' + TRACK_ID, width: '100%', height: 80},
+    (c) => { controller = c; if (wantPlay) c.play(); }
+  );
+};
+
+// If Spotify's script can't load, fall back to a plain embed
+setTimeout(() => {
+  if (controller) return;
+  const box = document.querySelector('.player');
+  box.innerHTML = '<iframe title="Spotify player" src="https://open.spotify.com/embed/track/' + TRACK_ID +
+    '" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>';
+}, 6000);
+
+document.getElementById('open').addEventListener('click', () => {
+  document.getElementById('intro').classList.add('gone');
+  wantPlay = true;
+  if (controller) controller.play();
+  play();
+});
+</script>
+<script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
+</body>
+</html>s
